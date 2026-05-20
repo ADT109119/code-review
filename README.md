@@ -1,104 +1,107 @@
-# Code Review Agent · 通用平行化代碼審查
+# Code Review Agent · Parallelized Code Review
+
+English | [繁體中文](README-zh.md)
 
 ![Code Review Agent Cover](assets/cover.png)
 
-`code-review` 是一個為現代大型專案開發設計的**通用平行化代碼審查 Agent Skill**。它基於 AI Agent 的並行任務處理能力，能夠在極短的時間內對大規模代碼庫進行多維度分析，並輸出結構化、量化、行動導向的高質量代碼審查（Code Review）報告。
+`code-review` is a **parallelized code review agent skill** designed for modern large-scale project development. Utilizing the parallel task processing capabilities of AI Agents, it analyzes large-scale codebases in a very short time across multiple dimensions, outputting structured, quantified, and actionable high-quality code review reports.
 
 ---
 
-## 🌟 核心亮點
+## 🌟 Key Highlights
 
-*   ⚡ **並行優先，效率翻倍**：自動將審查範圍拆分為多個互不干擾的子任務，並行分析多個模組/文件，最後於主上下文整合並去重，徹底擺脫傳統串行 AI 審查長文本限制與慢速問題。
-*   🎯 **多維度全方位掃描**：覆蓋「安全、正確性、性能、可維護性、系統架構、單元測試」六大關鍵維度，確保代碼無死角審查。
-*   📊 **量化質量指標評分**：引入加權評分公式，結合圈複雜度、認知複雜度、重複代碼率與測試覆蓋率等指標，生成直觀的質量評級（0-10 分）。
-*   🔧 **行動導向，對比明確**：所有發現的問題均標註嚴重等級，並提供清晰的「問題位置」、「根本原因分析」、「Before/After 修復代碼對比」與「優先級代碼修復待辦事項 (P0/P1/P2)」。
-*   🌐 **多語言支援**：為 JavaScript/TypeScript、Python、Go、Rust、Java/Kotlin 提供針對性的語言特定最佳實踐審查規則。
+*   ⚡ **Parallel First, Double the Efficiency**: Automatically breaks the review scope into multiple independent sub-tasks, reviewing multiple modules/files in parallel. Results are merged and deduplicated in the main context, bypassing the input context limits and speed constraints of traditional serial AI reviews.
+*   🎯 **Multi-Dimensional Scanning**: Covers six critical dimensions: "Security, Correctness, Performance, Maintainability, System Architecture, and Unit Testing" to ensure no blind spots.
+*   📊 **Quantified Scoring Model**: Introduces a weighted scoring formula combined with metrics like cyclomatic complexity, cognitive complexity, duplication rate, and test coverage to generate an intuitive quality rating (0-10 scale).
+*   🔧 **Actionable & Clear Comparisons**: All findings are labeled with severity levels, accompanied by precise "file locations," "root cause analysis," "Before/After code diffs," and a prioritized remediation list (P0/P1/P2).
+*   🌐 **Multi-Language Support**: Tailored best-practice review rules for JavaScript/TypeScript, Python, Go, Rust, and Java/Kotlin.
 
 ---
 
-## 📂 專案目錄結構
+## 📂 Project Directory Structure
 
-本專案結構清晰，將審查指南、具體清單、度量標準與報告模板進行了模組化拆分：
+The project has a modular structure separating guidelines, checklists, metrics, and templates:
 
 ```text
 code-review/
-├── README.md                  # 專案說明文件（本檔案）
-├── SKILL.md                   # 核心 Agent 引導提示詞與流程定義
-├── project-structure.md       # 專案檔案架構與功能對照表
+├── README.md                  # Project documentation (English default - this file)
+├── README.zh-CN.md            # Project documentation (Traditional Chinese)
+├── SKILL.md                   # Core Agent prompt guidelines and workflow definitions
+├── project-structure.md       # Project architecture and file description map
 ├── assets/
-│   └── cover.png              # 專案視覺封面
+│   └── cover.png              # Project cover artwork (cropped to 21:9)
 ├── examples/
-│   └── sample-report.md       # 完整的審查報告輸出範例（Node.js/TS 專案）
+│   └── sample-report.md       # Sample code review report (Node.js/TS project)
 └── references/
-    ├── checklist.md           # 六大維度與多語言專屬代碼審查清單
-    ├── metrics.md             # 代碼質量評分模型、指標閾值與計算公式
-    └── report-template.md     # 標準詳細報告與 PR 審查報告模板
+    ├── checklist.md           # Multi-dimensional and language-specific checklist
+    ├── metrics.md             # Code quality scoring formulas, thresholds, and metrics
+    └── report-template.md     # Standardized detailed and PR review templates
 ```
 
 ---
 
-## 🛠️ 使用指南與 Prompt 範本
+## 🛠️ Usage Guide & Prompt Templates
 
-在支持該 Skill 的 AI Agent（如 Antigravity）環境中，您可以直接使用以下觸發詞或指令來啟用 Code Review 功能：
+In any AI Agent environment that supports this skill (e.g. Antigravity), you can trigger the Code Review function using these keywords or commands:
 
-### 觸發關鍵詞
-> `code review`, `代碼審查`, `代碼評審`, `PR review`, `代碼檢視`, `靜態分析`
+### Trigger Keywords
+> `code review`, `代码审查`, `代码评审`, `PR review`, `代码检视`, `静态分析`
 
-### 1. PR/MR 變更審查 (PR/MR Review)
-用於快速檢查 Pull Request 中的修改內容是否符合安全與質量標準。
+### 1. PR/MR Change Review
+For checking modified code in a Pull Request for safety and quality.
 ```text
-你幫我 review 這個 PR：<PR 鏈接或 diff 內容>
+Please review this PR: <PR link or diff content>
 ```
 
-### 2. 全量代碼審查 (Full Repository Audit)
-對整個專案進行全面健康檢查，深入排查潛在的架構與性能缺陷。
+### 2. Full Repository Audit
+For a comprehensive health scan of the entire project to detect architectural and performance bottlenecks.
 ```text
-幫我全面審查這個項目，重點關注安全和性能，並按照 references/report-template.md 格式輸出報告。
+Please audit this project comprehensively, focusing on security and performance, and format the output according to references/report-template.md.
 ```
 
-### 3. 安全專項審查 (Security Audit)
-聚焦 OWASP Top 10 安全漏洞，排查密鑰洩露、SQL 注入、XSS 等安全隱患。
+### 3. Security Audit
+Focusing on the OWASP Top 10 vulnerabilities, credential leaks, SQL injections, XSS, etc.
 ```text
-做一次安全代碼審查，檢查 OWASP Top 10，特別是輸入驗證、認證機制與敏感數據暴露。
+Conduct a security code review checking OWASP Top 10, especially input validation, authentication, and sensitive data exposure.
 ```
 
-### 4. 性能專項審查 (Performance Audit)
-排查資料庫 N+1 查詢、記憶體洩漏、未釋放資源與耗時演算法。
+### 4. Performance Audit
+To identify database N+1 queries, memory leaks, unreleased resources, and CPU-intensive algorithms.
 ```text
-審查項目的性能問題，特別是數據庫查詢效能和內存洩漏風險，給予優化前後代碼對比。
+Review the project for performance bottlenecks, especially database query efficiency and memory leaks, and provide optimization code diffs.
 ```
 
-### 5. 模組化審查 (Modular / Directory Review)
-針對特定子目錄或核心功能模組進行細緻化審查。
+### 5. Modular / Directory Review
+To conduct a granular review on specific subdirectories or modules.
 ```text
-審查 src/auth/ 和 src/api/ 兩個模組的代码質量，排查正確性與可維護性維度。
+Review the code quality of src/auth/ and src/api/, checking correctness and maintainability.
 ```
 
 ---
 
-## 📐 評分機制與標準
+## 📐 Scoring Mechanism & Standards
 
-審查報告會給出一個綜合質量評分（滿分 10 分），其計算法則基於以下加權模型：
+The review report generates a comprehensive quality score (out of 10), computed using the following weighted model:
 
-$$\text{總體評分} = \frac{\text{安全} \times 3.0 + \text{正確性} \times 2.5 + \text{性能} \times 1.5 + \text{可維護性} \times 1.5 + \text{架構} \times 1.5 + \text{測試} \times 1.0}{10.0} + \text{加分項} (\text{上限 } 10.0)$$
+$$\text{Overall Score} = \frac{\text{Security} \times 3.0 + \text{Correctness} \times 2.5 + \text{Performance} \times 1.5 + \text{Maintainability} \times 1.5 + \text{Architecture} \times 1.5 + \text{Testing} \times 1.0}{10.0} + \text{Bonus Points} (\text{max } 10.0)$$
 
-*   🔴 **Critical 問題**：嚴重影響安全性或導致 Crash，每次扣除該維度 1.5 至 3.0 分。
-*   🟠 **High 問題**：顯著功能缺陷或資源洩漏，每次扣除該維度 1.0 分。
-*   🟡 **Medium 問題**：代碼重複、過長或輕微性能瓶頸，扣除 0.5 分。
-*   🔵 **Low 問題**：命名不佳、魔法數字等，扣除 0.25 分。
-*   ➕ **加分項**：測試覆蓋率 $>80\%$ ($+0.3$)、完整 CI 流程 ($+0.2$)、嚴格類型檢查啟用 ($+0.1$)、零 Critical/High 問題 ($+0.3$)。
+*   🔴 **Critical Issues**: High security risk or potential system crashes, deducting 1.5 to 3.0 points from the corresponding dimension.
+*   🟠 **High Issues**: Functional bugs or resource leaks, deducting 1.0 point.
+*   🟡 **Medium Issues**: Code duplication, excessive length, or minor performance bottlenecks, deducting 0.5 points.
+*   🔵 **Low Issues**: Poor naming conventions, magic numbers, etc., deducting 0.25 points.
+*   ➕ **Bonus Points**: Test coverage $>80\%$ ($+0.3$), complete CI pipeline ($+0.2$), strict type checking enabled ($+0.1$), zero Critical/High issues ($+0.3$).
 
-詳細評分規則請參閱 [references/metrics.md](references/metrics.md)。
-
----
-
-## 📝 審查報告範例
-
-我們提供了一份針對 E-Commerce API 專案進行審查所產出的完整報告，展示了實際發現的 SQL 注入、未捕獲 Exception、N+1 查詢等問題的詳細報告格式，歡迎參考：
-*   **👉 點擊查看：[範例報告 - sample-report.md](examples/sample-report.md)**
+Refer to [references/metrics.md](references/metrics.md) for full scoring details.
 
 ---
 
-## ⚖️ 授權協議
+## 📝 Sample Review Report
 
-本專案採用 **[MIT License](LICENSE)** 進行授權。
+A complete sample report checking an E-Commerce API is available, illustrating findings like SQL injections, unhandled exceptions, and N+1 queries:
+*   **👉 View Sample Report: [examples/sample-report.md](examples/sample-report.md)**
+
+---
+
+## ⚖️ License
+
+Licensed under the **[MIT License](LICENSE)**.
